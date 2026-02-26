@@ -1,0 +1,20 @@
+{
+  "expo": {
+    "name": "Africa Short Video",
+    "slug": "africa-short-video",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "jsEngine": "hermes",
+    "android": {
+      "package": "com.africa.shortvideo",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#050508"
+      }
+    },
+    "plugins": [
+      "expo-asset"
+    ]
+  }
+}
