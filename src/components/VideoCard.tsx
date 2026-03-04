@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   View,
   Text,
@@ -8,10 +8,13 @@ import {
   TouchableOpacity,
   Animated,
   Easing,
+  LayoutChangeEvent,
 } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { colors } from "../theme/colors";
 import type { VideoItem } from "../data/mockData";
+import ReactionMenu, { REACTIONS } from "./ReactionMenu";
+import CreatorSupportModal from "./CreatorSupportModal";
 
 const { height } = Dimensions.get("window");
 
@@ -21,6 +24,24 @@ interface Props {
 
 const VideoCard: React.FC<Props> = ({ video }) => {
   const rotateAnim = useRef(new Animated.Value(0)).current;
+
+  // Reaction State
+  const [showReactionMenu, setShowReactionMenu] = useState(false);
+  const [selectedReaction, setSelectedReaction] = useState<string | null>(null);
+  const [reactionMenuPos, setReactionMenuPos] = useState({ x: 0, y: 0 });
+
+  // Creator Support State
+  const [showSupportModal, setShowSupportModal] = useState(false);
+
+  // Derived state for the "Like" button display
+  const currentReaction = selectedReaction
+    ? REACTIONS.find(r => r.id === selectedReaction)
+    : null;
+
+  // Add 1 like if a reaction is selected (mock logic)
+  const displayLikes = selectedReaction
+    ? (parseInt(video.likes) + 1).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",")
+    : video.likes;
 
   useEffect(() => {
     Animated.loop(
@@ -60,14 +81,45 @@ const VideoCard: React.FC<Props> = ({ video }) => {
           </View>
         </View>
 
-        {/* Like */}
-        <ActionButton icon="heart" label={video.likes} />
+        {/* Like / Reaction */}
+        <View
+          onLayout={(e: LayoutChangeEvent) => {
+            // Very basic approximation for the menu position
+            e.target.measure((x, y, width, height, pageX, pageY) => {
+              setReactionMenuPos({ x: pageX, y: pageY });
+            });
+          }}
+        >
+          <ActionButton
+            icon={currentReaction ? undefined : "heart"}
+            node={currentReaction ? <Text style={{ fontSize: 20 }}>{currentReaction.emoji}</Text> : undefined}
+            label={displayLikes}
+            color={currentReaction ? undefined : (selectedReaction ? colors.primary : colors.foreground)}
+            onPress={() => {
+              if (selectedReaction) {
+                setSelectedReaction(null);
+              } else {
+                setSelectedReaction("like");
+              }
+            }}
+            onLongPress={() => setShowReactionMenu(true)}
+          />
+        </View>
+
         {/* Comment */}
         <ActionButton icon="message-circle" label={video.comments} />
         {/* Bookmark */}
-        <CircleButton icon="bookmark" />
+        <ActionButton icon="bookmark" label="Enregistrer" hideLabel hideBackground />
         {/* Share */}
         <ActionButton icon="share-2" label={video.shares} />
+
+        {/* Creator Support */}
+        <ActionButton
+          icon="gift"
+          label="Soutenir"
+          color={colors.primary}
+          onPress={() => setShowSupportModal(true)}
+        />
 
         {/* Music disc (rotating) */}
         <Animated.View style={[styles.musicDisc, discRotation]}>
@@ -98,20 +150,53 @@ const VideoCard: React.FC<Props> = ({ video }) => {
           </View>
         </View>
       </View>
+
+      {/* Modals */}
+      <ReactionMenu
+        visible={showReactionMenu}
+        onClose={() => setShowReactionMenu(false)}
+        onSelect={(id) => setSelectedReaction(id)}
+        layoutPosition={reactionMenuPos.y > 0 ? reactionMenuPos : undefined}
+      />
+      <CreatorSupportModal
+        visible={showSupportModal}
+        creatorName={video.creator.name}
+        onClose={() => setShowSupportModal(false)}
+        onSendSupport={async (amount) => {
+          // This would be handled via an API in a real app
+          console.log(`Sending ${amount} points to ${video.creator.name}`);
+        }}
+      />
     </View>
   );
 };
 
-const CircleButton: React.FC<{ icon: string }> = ({ icon }) => (
-  <TouchableOpacity activeOpacity={0.8} style={styles.circleButton}>
-    <Icon name={icon} size={18} color={colors.foreground} />
+interface ActionProps {
+  icon?: string;
+  node?: React.ReactNode;
+  label?: string;
+  color?: string;
+  hideLabel?: boolean;
+  hideBackground?: boolean;
+  onPress?: () => void;
+  onLongPress?: () => void;
+}
+
+const CircleButton: React.FC<ActionProps> = ({ icon, node, color, hideBackground, onPress, onLongPress }) => (
+  <TouchableOpacity
+    activeOpacity={0.8}
+    style={[styles.circleButton, hideBackground && { backgroundColor: 'transparent' }]}
+    onPress={onPress}
+    onLongPress={onLongPress}
+  >
+    {node ? node : <Feather name={icon as any} size={22} color={color || colors.foreground} />}
   </TouchableOpacity>
 );
 
-const ActionButton: React.FC<{ icon: string; label: string }> = ({ icon, label }) => (
+const ActionButton: React.FC<ActionProps> = (props) => (
   <View style={styles.actionItem}>
-    <CircleButton icon={icon} />
-    <Text style={styles.actionLabel}>{label}</Text>
+    <CircleButton {...props} />
+    {!props.hideLabel && props.label && <Text style={styles.actionLabel}>{props.label}</Text>}
   </View>
 );
 

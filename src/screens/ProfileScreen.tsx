@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { View, Text, StyleSheet, Image, TouchableOpacity, ScrollView } from "react-native";
 import { Feather } from "@expo/vector-icons";
+import { useNavigation } from "@react-navigation/native";
 import { colors } from "../theme/colors";
 import { videos } from "../data/mockData";
 
@@ -12,6 +13,7 @@ const tabs = [
 
 const ProfileScreen: React.FC = () => {
   const [activeTab, setActiveTab] = useState(0);
+  const navigation = useNavigation<any>();
 
   const stats = [
     { value: "245K", label: "Abonnés" },
@@ -31,7 +33,7 @@ const ProfileScreen: React.FC = () => {
             <TouchableOpacity activeOpacity={0.7}>
               <Feather name="share-2" size={18} color={colors.foreground} />
             </TouchableOpacity>
-            <TouchableOpacity activeOpacity={0.7}>
+            <TouchableOpacity activeOpacity={0.7} onPress={() => navigation.navigate("Settings")}>
               <Feather name="settings" size={18} color={colors.foreground} />
             </TouchableOpacity>
           </View>

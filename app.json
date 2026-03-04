@@ -1,20 +1,21 @@
 {
   "expo": {
-    "name": "Africa Short Video",
-    "slug": "africa-short-video",
+    "name": "AfroGlobe",
+    "slug": "afroglobe",
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "jsEngine": "hermes",
     "android": {
-      "package": "com.africa.shortvideo",
+      "package": "com.afroglobe.app",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#050508"
       }
     },
     "plugins": [
-      "expo-asset"
+      "expo-asset",
+      "expo-secure-store"
     ]
   }
 }

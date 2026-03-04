@@ -1,8 +1,10 @@
-import React from "react";
+import React, { useState } from "react";
 import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 import { colors } from "../theme/colors";
+import LiveGateModal from "../components/LiveGateModal";
+import { Creator } from "../data/mockData";
 
 const tools = [
   { icon: "sliders", label: "Filtres" },
@@ -16,7 +18,13 @@ const tools = [
 const durations = ["15s", "30s", "60s", "90s"];
 
 const CreateScreen: React.FC = () => {
-  const navigation = useNavigation();
+  const navigation = useNavigation<any>();
+  const [showLiveModal, setShowLiveModal] = useState(false);
+
+  const handleGoLive = (user: Creator) => {
+    setShowLiveModal(false);
+    navigation.navigate("LiveStream", { creator: user });
+  };
 
   return (
     <View style={styles.container}>
@@ -64,7 +72,7 @@ const CreateScreen: React.FC = () => {
         {tools.map((tool) => (
           <TouchableOpacity key={tool.label} activeOpacity={0.8} style={styles.toolItem}>
             <View style={styles.toolCircle}>
-                <Feather name={tool.icon as any} size={18} color={colors.foreground} />
+              <Feather name={tool.icon as any} size={18} color={colors.foreground} />
             </View>
             <Text style={styles.toolLabel}>{tool.label}</Text>
           </TouchableOpacity>
@@ -73,17 +81,35 @@ const CreateScreen: React.FC = () => {
 
       {/* Bottom actions */}
       <View style={styles.bottomArea}>
-        <TouchableOpacity activeOpacity={0.8} style={styles.musicButton}>
-          <Feather name="music" size={16} color={colors.primary} />
-          <Text style={styles.musicText}>Choisir un son</Text>
-        </TouchableOpacity>
+        <View style={styles.modeSelector}>
+          <Text style={[styles.modeText, styles.modeTextActive]}>Vidéo</Text>
+          <TouchableOpacity onPress={() => setShowLiveModal(true)}>
+            <Text style={styles.modeText}>LIVE</Text>
+          </TouchableOpacity>
+        </View>
 
-        <TouchableOpacity activeOpacity={0.8} style={styles.recordOuter}>
-          <View style={styles.recordInner} />
-        </TouchableOpacity>
+        <View style={styles.actionsRow}>
+          <TouchableOpacity activeOpacity={0.8} style={styles.musicButton}>
+            <Feather name="music" size={16} color={colors.primary} />
+            <Text style={styles.musicText}>Son</Text>
+          </TouchableOpacity>
 
-        <Text style={styles.galleryText}>ou importer depuis la galerie</Text>
+          <TouchableOpacity activeOpacity={0.8} style={styles.recordOuter}>
+            <View style={styles.recordInner} />
+          </TouchableOpacity>
+
+          <TouchableOpacity activeOpacity={0.8} style={styles.uploadButton}>
+            <Feather name="image" size={20} color={colors.foreground} />
+            <Text style={styles.uploadText}>Upload</Text>
+          </TouchableOpacity>
+        </View>
       </View>
+
+      <LiveGateModal
+        visible={showLiveModal}
+        onClose={() => setShowLiveModal(false)}
+        onGoLive={handleGoLive}
+      />
     </View>
   );
 };
@@ -172,22 +198,46 @@ const styles = StyleSheet.create({
   },
   bottomArea: {
     position: "absolute",
-    bottom: 40,
+    bottom: 30,
     left: 0,
     right: 0,
     alignItems: "center",
-    gap: 12,
   },
-  musicButton: {
+  modeSelector: {
+    flexDirection: "row",
+    gap: 32,
+    marginBottom: 24,
+  },
+  modeText: {
+    color: "rgba(255,255,255,0.6)",
+    fontSize: 16,
+    fontWeight: "600",
+  },
+  modeTextActive: {
+    color: colors.foreground,
+  },
+  actionsRow: {
     flexDirection: "row",
     alignItems: "center",
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 999,
-    backgroundColor: "rgba(15,23,42,0.8)",
+    justifyContent: "space-between",
+    width: "100%",
+    paddingHorizontal: 40,
+  },
+  musicButton: {
+    alignItems: "center",
+    justifyContent: "center",
   },
   musicText: {
-    marginLeft: 8,
+    marginTop: 8,
+    fontSize: 12,
+    color: colors.foreground,
+  },
+  uploadButton: {
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  uploadText: {
+    marginTop: 8,
     fontSize: 12,
     color: colors.foreground,
   },
@@ -205,10 +255,6 @@ const styles = StyleSheet.create({
     height: 60,
     borderRadius: 999,
     backgroundColor: colors.destructive,
-  },
-  galleryText: {
-    fontSize: 11,
-    color: colors.muted,
   },
 });
 

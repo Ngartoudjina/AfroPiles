@@ -5,8 +5,72 @@ export interface Creator {
   avatar: string;
   verified: boolean;
   followers: string;
+  age?: number;
   category?: string;
+  totalViews?: number;
+  totalLikes?: number;
+  location?: string;
+  isAfrica?: boolean;
 }
+
+export const mockUsers = [
+  {
+    id: "me_eligible",
+    name: "Moi (Éligible)",
+    handle: "@moi_top",
+    avatar: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&q=80&w=200",
+    verified: false,
+    followers: "2.5K",
+    rawFollowers: 2500,
+    age: 22,
+    totalViews: 5000,
+    totalLikes: 1500,
+    location: "Sénégal",
+    isAfrica: true,
+  },
+  {
+    id: "me_underage",
+    name: "Moi (Mineur)",
+    handle: "@moi_jeune",
+    avatar: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=200",
+    verified: false,
+    followers: "15K",
+    rawFollowers: 15000,
+    age: 16,
+    totalViews: 100000,
+    totalLikes: 25000,
+    location: "Côte d'Ivoire",
+    isAfrica: true,
+  },
+  {
+    id: "me_not_enough_subs",
+    name: "Moi (Peu de vues)",
+    handle: "@moi_debutant",
+    avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&q=80&w=200",
+    verified: false,
+    followers: "300",
+    rawFollowers: 300,
+    age: 25,
+    totalViews: 500,
+    totalLikes: 120,
+    location: "Cameroun",
+    isAfrica: true,
+  },
+  {
+    id: "me_not_africa",
+    name: "Moi (Hors Afrique)",
+    handle: "@moi_europe",
+    avatar: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&q=80&w=200",
+    verified: false,
+    followers: "10K",
+    rawFollowers: 10000,
+    age: 28,
+    totalViews: 50000,
+    totalLikes: 8000,
+    location: "France",
+    isAfrica: false,
+  }
+];
 
 export interface VideoItem {
   id: string;
